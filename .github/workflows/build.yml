@@ -12,32 +12,21 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Extract SoullessSMP.zip
-        run: |
-          unzip -o SoullessSMP.zip -d extracted
-          if [ -f "extracted/build.gradle.kts" ]; then
-            echo "PROJECT_DIR=extracted" >> "$GITHUB_ENV"
-          elif [ -f "extracted/SoullessSMP/build.gradle.kts" ]; then
-            echo "PROJECT_DIR=extracted/SoullessSMP" >> "$GITHUB_ENV"
-          else
-            find extracted -maxdepth 3 -name "build.gradle.kts" -exec dirname {} \; | head -n 1 | xargs -I{} echo "PROJECT_DIR={}" >> "$GITHUB_ENV"
-          fi
-
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Build with Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          arguments: build
-          build-root-directory: ${{ env.PROJECT_DIR }}
+
+      - name: Build with Gradle
+        run: gradle build
 
       - name: Upload compiled JAR
         uses: actions/upload-artifact@v4
         with:
           name: SoullessSMP-jar
-          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          path: build/libs/*.jar
           if-no-files-found: error
